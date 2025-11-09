@@ -1,0 +1,62 @@
+#include <stdio.h>
+
+// Fonction pour calculer le PGCD
+int pgcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+// Algorithme d’Euclide étendu : trouve x et y tels que ax + by = pgcd(a, b)
+int euclide_etendu(int a, int b, int *x, int *y) {
+    if (b == 0) {
+        *x = 1;
+        *y = 0;
+        return a;
+    }
+    int x1, y1;
+    int d = euclide_etendu(b, a % b, &x1, &y1);
+    *x = y1;
+    *y = x1 - (a / b) * y1;
+    return d;
+}
+
+// Résolution de ax + by = c
+int resoudre_diophantienne(int a, int b, int c, int *x0, int *y0, int *d) {
+    *d = euclide_etendu(a, b, x0, y0);
+    if (c % *d != 0) {
+        return 0; // Pas de solution
+    }
+    int k = c / *d;
+    *x0 *= k;
+    *y0 *= k;
+    return 1; // Solution trouvée
+}
+
+// Affichage de la solution générale
+void afficher_solution_generale(int x0, int y0, int a, int b, int d) {
+    printf("Solution particulière : x = %d, y = %d\n", x0, y0);
+    printf("Solution générale :\n");
+    printf("x = %d + %d * t\n", x0, b / d);
+    printf("y = %d - %d * t\n", y0, a / d);
+    printf("où t est un entier relatif.\n");
+}
+
+// Interface utilisateur
+int main() {
+    int a, b, c;
+    printf("Entrez les valeurs de a, b et c pour l'équation ax + by = c :\n");
+    scanf("%d %d %d", &a, &b, &c);
+
+    int x0, y0, d;
+    if (resoudre_diophantienne(a, b, c, &x0, &y0, &d)) {
+        afficher_solution_generale(x0, y0, a, b, d);
+    } else {
+        printf("Il n'existe pas de solution entière à cette équation.\n");
+    }
+
+    return 0;
+}
